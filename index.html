@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ecosistema Aulas STEAM</title>
+    <!-- CSS link -->
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-logo"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="brand-text">
+                    <h1>Dashboard Interactivo Aulas STEAM</h1>
+                    <p>Universidad Nacional de Colombia Sede Manizales • Monitoreo de Implementación y Visitas</p>
+                </div>
+            </div>
+            <!-- Tab Selector -->
+            <nav class="tabs-navigation">
+                <button class="tab-btn active" id="tab-actividades" onclick="switchDashboard('actividades')">
+                    <i class="fa-solid fa-chart-line"></i> Actividades y Proyectos
+                </button>
+                <button class="tab-btn" id="tab-visitas" onclick="switchDashboard('visitas')">
+                    <i class="fa-solid fa-users"></i> Registro de Visitas
+                </button>
+            </nav>
+        </header>
+
+        <!-- VIEW 1: ACTIVIDADES Y PROYECTOS -->
+        <main id="view-actividades" class="dashboard-view active">
+            <!-- Filters Panel -->
+            <section class="filters-panel">
+                <div class="filter-group">
+                    <label for="act-filter-ie"><i class="fa-solid fa-school"></i> Institución Educativa</label>
+                    <select id="act-filter-ie" class="filter-control" onchange="applyFiltersAct()">
+                        <option value="">Todas las Instituciones</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="act-filter-fase"><i class="fa-solid fa-spinner"></i> Fase del Proyecto</label>
+                    <select id="act-filter-fase" class="filter-control" onchange="applyFiltersAct()">
+                        <option value="">Todas las Fases</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="act-filter-semana"><i class="fa-solid fa-calendar-week"></i> Semana</label>
+                    <select id="act-filter-semana" class="filter-control" onchange="applyFiltersAct()">
+                        <option value="">Todas las Semanas</option>
+                    </select>
+                </div>
+                <button class="reset-filters-btn" onclick="resetFiltersAct()">
+                    <i class="fa-solid fa-filter-circle-xmark"></i> Limpiar Filtros
+                </button>
+            </section>
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card kpi-blue">
+                    <div class="kpi-info">
+                        <h3>Reportes Recibidos</h3>
+                        <div class="kpi-value" id="kpi-act-total">0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                </div>
+                <div class="kpi-card kpi-green">
+                    <div class="kpi-info">
+                        <h3>Estudiantes Impactados</h3>
+                        <div class="kpi-value" id="kpi-act-estudiantes">0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                </div>
+                <div class="kpi-card kpi-orange">
+                    <div class="kpi-info">
+                        <h3>Docentes/Padres Acompañados</h3>
+                        <div class="kpi-value" id="kpi-act-docentes">0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+                </div>
+                <div class="kpi-card kpi-red">
+                    <div class="kpi-info">
+                        <h3>Riesgo Promedio</h3>
+                        <div class="kpi-value" id="kpi-act-riesgo">0.0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                </div>
+                <div class="kpi-card kpi-cyan">
+                    <div class="kpi-info">
+                        <h3>Instituciones Activas</h3>
+                        <div class="kpi-value" id="kpi-act-ies">0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-building-columns"></i></div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-chart-line"></i> Estudiantes Impactados y Riesgo Promedio por Semana</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-act-trend"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Distribución por Fase de Proyecto</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-act-fases"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="charts-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-brain"></i> Áreas Curriculares Involucradas</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-act-areas"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-school-flag"></i> Reportes por Institución Educativa</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-act-ies-bar"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Table Section -->
+            <section class="table-card">
+                <div class="table-header">
+                    <h3><i class="fa-solid fa-list-check"></i> Bitácora de Actividades y Proyectos</h3>
+                    <div class="table-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="act-search" placeholder="Buscar actividad, IE o dificultad..." oninput="applyFiltersAct()">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="table-actividades">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Institución Educativa</th>
+                                <th>Semana</th>
+                                <th>Fase</th>
+                                <th>Actividades Realizadas</th>
+                                <th>Est. Impactados</th>
+                                <th>Nivel Riesgo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-act-body">
+                            <!-- Dynamically loaded -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- VIEW 2: REGISTRO DE VISITAS -->
+        <main id="view-visitas" class="dashboard-view">
+            <!-- Filters Panel -->
+            <section class="filters-panel">
+                <div class="filter-group">
+                    <label for="vis-filter-ie"><i class="fa-solid fa-school"></i> Institución Educativa</label>
+                    <select id="vis-filter-ie" class="filter-control" onchange="applyFiltersVis()">
+                        <option value="">Todas las Instituciones</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="vis-filter-tipo"><i class="fa-solid fa-bookmark"></i> Tipo de Visita</label>
+                    <select id="vis-filter-tipo" class="filter-control" onchange="applyFiltersVis()">
+                        <option value="">Todos los Tipos</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="vis-filter-grupo"><i class="fa-solid fa-users-rectangle"></i> Tipo de Grupo</label>
+                    <select id="vis-filter-grupo" class="filter-control" onchange="applyFiltersVis()">
+                        <option value="">Todos los Grupos</option>
+                    </select>
+                </div>
+                <button class="reset-filters-btn" onclick="resetFiltersVis()">
+                    <i class="fa-solid fa-filter-circle-xmark"></i> Limpiar Filtros
+                </button>
+            </section>
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card kpi-blue">
+                    <div class="kpi-info">
+                        <h3>Total de Visitas</h3>
+                        <div class="kpi-value" id="kpi-vis-total">0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-shoe-prints"></i></div>
+                </div>
+                <div class="kpi-card kpi-green">
+                    <div class="kpi-info">
+                        <h3>Personas Impactadas</h3>
+                        <div class="kpi-value" id="kpi-vis-personas">0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-user-group"></i></div>
+                </div>
+                <div class="kpi-card kpi-cyan">
+                    <div class="kpi-info">
+                        <h3>Instituciones Visitadas</h3>
+                        <div class="kpi-value" id="kpi-vis-ies">0</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-building-columns"></i></div>
+                </div>
+                <div class="kpi-card kpi-orange">
+                    <div class="kpi-info">
+                        <h3>Duración Promedio</h3>
+                        <div class="kpi-value" id="kpi-vis-duracion">0h</div>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-chart-area"></i> Flujo Histórico de Visitantes y Cantidad de Visitas</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-vis-trend"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-circle-pie"></i> Distribución de Tipos de Visita</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-vis-tipos"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-users-viewfinder"></i> Visitas por Tipo de Grupo</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-vis-grupos"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fa-solid fa-school-circle-check"></i> Cantidad de Visitas por Institución</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-vis-ies-bar"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Table Section -->
+            <section class="table-card">
+                <div class="table-header">
+                    <h3><i class="fa-solid fa-address-book"></i> Registro Histórico de Visitas</h3>
+                    <div class="table-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="vis-search" placeholder="Buscar institución, grupo u observaciones..." oninput="applyFiltersVis()">
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="table-visitas">
+                        <thead>
+                            <tr>
+                                <th>Fecha de la Visita</th>
+                                <th>Institución Educativa</th>
+                                <th>Duración</th>
+                                <th>Participantes</th>
+                                <th>Tipo de Visita</th>
+                                <th>Grupo Visitante</th>
+                                <th>Observaciones</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-vis-body">
+                            <!-- Dynamically loaded -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- DETAILS MODAL -->
+    <div class="modal-overlay" id="details-modal" onclick="closeModal(event)">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h4 id="modal-title">Detalle del Registro</h4>
+                <button class="close-modal-btn" onclick="closeModal(null)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Chart.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Loaded Local Data (Generada por Python) -->
+    <script src="data.js"></script>
+    
+    <!-- Dashboard Core Logic JS -->
+    <script src="app.js"></script>
+</body>
+</html>
